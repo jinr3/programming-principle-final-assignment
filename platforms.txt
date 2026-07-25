@@ -1,0 +1,4 @@
+PL01|Instagram|10500
+PL02|TikTok|25000
+PL03|X|8000
+PL04|LinkedIn|3200
