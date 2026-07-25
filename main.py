@@ -191,61 +191,66 @@ def generate_report(export=False):
     posts = load_posts()
     platform_data = load_platforms()
     
-    # Dictionaries to track analytics
-    engagements = {}
-    platform_engagements = {} 
-    
-    # Read engagement data if it exists
-    if os.path.exists(ENGAGEMENT_FILE):
-        with open(ENGAGEMENT_FILE, "r") as f:
-            for line in f:
-                parts = line.strip().split('|')
-                if len(parts) == 5:
-                    pid = parts[0]
-                    # Sum (likes, comments, shares, views)
-                    total_eng = sum(map(int, parts[1:])) 
-                    engagements[pid] = total_eng
-    
-    # Process post counts and tie engagements to platforms
-    platforms_count = {}
-    for p in posts:
-        plat = p['plat']
-        platforms_count[plat] = platforms_count.get(plat, 0) + 1
-        
-        if p['id'] in engagements:
-            platform_engagements[plat] = platform_engagements.get(plat, 0) + engagements[p['id']]
-            
-    # Calculate best metrics
-    best_post_id = max(engagements, key=engagements.get) if engagements else None
-    most_interactive_plat = max(platform_engagements, key=platform_engagements.get) if platform_engagements else "N/A"
-    
-    # Build report string
     report_text = "=====================================\n"
     report_text += "PERFORMANCE REPORT\n"
     report_text += "=====================================\n"
     
-    report_text += "Total Posts Per Platform\n"
-    for k, v in platforms_count.items(): 
-        report_text += f"{k} : {v} post(s)\n"
-        
-    report_text += "\nBest Performing Post\n"
-    if best_post_id:
-        best_post_plat = next((p['plat'] for p in posts if p['id'] == best_post_id), "Unknown")
-        best_eng = engagements[best_post_id]
-        report_text += f"Post ID : {best_post_id}\n"
-        report_text += f"Platform: {best_post_plat}\n"
-        report_text += f"Total Engagement: {best_eng}\n"
-        
-        # BONUS: Calculate Engagement Rate if platform data exists
-        followers = platform_data.get(best_post_plat.lower())
-        if followers and followers > 0:
-            rate = (best_eng / followers) * 100
-            report_text += f"Engagement Rate : {rate:.2f}% (Based on {followers} followers)\n"
+    # Check if there is any data at all
+    if not posts:
+        report_text += "No posts or engagement data available to generate a report.\n"
     else:
-        report_text += "No engagement data available yet.\n"
+        # Dictionaries to track analytics
+        engagements = {}
+        platform_engagements = {} 
         
-    report_text += f"\nMost Interactive Platform\n{most_interactive_plat}\n"
-    
+        # Read engagement data if it exists
+        if os.path.exists(ENGAGEMENT_FILE):
+            with open(ENGAGEMENT_FILE, "r") as f:
+                for line in f:
+                    parts = line.strip().split('|')
+                    if len(parts) == 5:
+                        pid = parts[0]
+                        total_eng = sum(map(int, parts[1:])) 
+                        engagements[pid] = total_eng
+        
+        # Process post counts and tie engagements to platforms
+        platforms_count = {}
+        for p in posts:
+            plat = p['plat']
+            platforms_count[plat] = platforms_count.get(plat, 0) + 1
+            if p['id'] in engagements:
+                platform_engagements[plat] = platform_engagements.get(plat, 0) + engagements[p['id']]
+                
+        # Calculate best metrics
+        best_post_id = max(engagements, key=engagements.get) if engagements else None
+        most_interactive_plat = max(platform_engagements, key=platform_engagements.get) if platform_engagements else None
+        
+        # Build the rest of the report string
+        report_text += "Total Posts Per Platform\n"
+        for k, v in platforms_count.items(): 
+            report_text += f"{k} : {v} post(s)\n"
+            
+        report_text += "\nBest Performing Post\n"
+        if best_post_id:
+            best_post_plat = next((p['plat'] for p in posts if p['id'] == best_post_id), "Unknown")
+            best_eng = engagements[best_post_id]
+            report_text += f"Post ID : {best_post_id}\n"
+            report_text += f"Platform: {best_post_plat}\n"
+            report_text += f"Total Engagement: {best_eng}\n"
+            
+            followers = platform_data.get(best_post_plat.lower())
+            if followers and followers > 0:
+                rate = (best_eng / followers) * 100
+                report_text += f"Engagement Rate : {rate:.2f}% (Based on {followers} followers)\n"
+        else:
+            report_text += "No engagement data recorded yet.\n"
+            
+        report_text += f"\nMost Interactive Platform\n"
+        if most_interactive_plat:
+            report_text += f"{most_interactive_plat}\n"
+        else:
+            report_text += "No engagement data recorded yet.\n"
+        
     # Handle Display vs Export
     if export:
         with open("report.txt", "w") as f:
