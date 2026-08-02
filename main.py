@@ -8,15 +8,6 @@ POSTS_FILE = "posts.txt"
 PLATFORMS_FILE = "platforms.txt"
 ENGAGEMENT_FILE = "engagement.txt"
 
-
-# ---------------------------------------------------------
-# Quality-of-life helper
-# ---------------------------------------------------------
-def clear_screen():
-    """Clears the console screen to keep the menu clean."""
-    os.system('cls' if os.name == 'nt' else 'clear')
-
-
 # ---------------------------------------------------------
 # Setup functions
 # ---------------------------------------------------------
