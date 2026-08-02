@@ -119,7 +119,6 @@ def get_valid_date(prompt):
 # Menu option 1: Add a new post
 # ---------------------------------------------------------
 def add_post():
-    clear_screen()
     print("\n--- Add New Post ---")
     print("(Press Enter with no Post ID to cancel and return to the menu)")
     posts = read_posts()
@@ -158,7 +157,6 @@ def add_post():
 # Menu option 2: Update post status
 # ---------------------------------------------------------
 def update_status():
-    clear_screen()
     print("\n--- Update Post Status ---")
     print("(Press Enter with no Post ID to cancel and return to the menu)")
     posts = read_posts()
@@ -214,7 +212,6 @@ def update_status():
 # Menu option 3: Record engagement metrics
 # ---------------------------------------------------------
 def record_engagement():
-    clear_screen()
     print("\n--- Record Engagement ---")
     print("(Press Enter with no Post ID to cancel and return to the menu)")
     post_id = input("Enter the Post ID: ").strip()
@@ -273,7 +270,6 @@ def sort_posts_by_date(posts):
 
 
 def display_calendar():
-    clear_screen()
     print("\n--- Content Calendar ---")
     posts = read_posts()
     posts = sort_posts_by_date(posts)
@@ -302,7 +298,6 @@ def display_calendar():
 # Menu option 5 & 6: Generate / export performance report
 # ---------------------------------------------------------
 def generate_report(export=False):
-    clear_screen()
     print("\n--- Performance Report ---")
     posts = read_posts()
     platforms = read_platforms()
@@ -416,7 +411,6 @@ def main():
 
     running = True
     while running == True:
-        clear_screen()
         print("\n=====================================")
         print("     SOCIAL MEDIA CONTENT PLANNER")
         print("=====================================")
